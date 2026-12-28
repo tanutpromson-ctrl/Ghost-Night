@@ -32,7 +32,7 @@ jobs:
         run: |
           VER="1.0.${GITHUB_RUN_NUMBER}"
           URL="https://${OWNER,,}.github.io/${REPO}/"
-          mkdir -p www site
+          mkdir -p www site; sudo apt-get update; sudo apt-get install -y imagemagick
           sed -e "s#const APP_VER='[^']*'#const APP_VER='${VER}'#" -e "s#const UPDATE_BASE='[^']*'#const UPDATE_BASE='${URL}'#" index.html > www/index.html
           grep -q "const UPDATE_BASE='${URL}'" www/index.html
           cat > package.json <<EOF
