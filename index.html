@@ -81,6 +81,7 @@ h2{margin:0;color:var(--gold);font-size:26px}
 <p id="sub">คืนเดือนมืด ดวงวิญญาณร้ายบุกหมู่บ้าน เณรถือมีดหมอออกมาปกป้องชาวบ้านด้วยอาคม</p>
 <div class="acts"><button id="go">เริ่มเกม</button><button data-tab="how" aria-pressed="false">วิธีเล่น</button><button data-tab="ghost" aria-pressed="false">บัญชีผี</button></div>
 <div id="best"></div>
+<div id="ver" style="margin-top:4px;font-size:12px;line-height:1.5;opacity:.85;overflow-wrap:anywhere"></div>
 <div class="tab" id="how" hidden><div><b>เดิน</b>ปุ่ม ◀ ▶ หรือ A / D</div><div><b>โดด</b>หลบการโจมตี (Space)</div><div><b>ฟัน</b>มีดหมอ กดค้างฟันต่อเนื่อง (J)</div><div><b>ร่ายอาคม</b>ใช้พลัง 40% ฟาดผีรอบตัว (K)</div><div><b>ลูกแก้วเขียว</b>ฟื้นพลังชีวิต</div></div>
 <div class="tab" id="ghost" hidden><div><b>กระสือ</b>ลอยเร็ว เลือดน้อย</div><div><b>เปรต</b>ตัวสูง แขนยาว ตีแรง</div><div><b>ยักษ์ใหญ่</b>บอส มาทุก 3 ระลอก กระบองหนักมาก</div></div>
 </div>
@@ -406,22 +407,28 @@ requestAnimationFrame(loop);
 /* ---------- อัปเดตในตัว (ทำงานเฉพาะในแอป) ---------- */
 const APP_VER='1.1.0';
 const UPDATE_BASE=''; // ใส่ที่อยู่เว็บที่วางไฟล์อัปเดต เช่น https://ชื่อคุณ.github.io/ghost-night-update/
+const status=t=>{$('ver').textContent='เวอร์ชัน '+APP_VER+(t?' · '+t:'')};status('');
 (async()=>{const U=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater;if(!U)return;
+  let step='เริ่มระบบ';
   try{await U.notifyAppReady()}catch(e){}
   if(!UPDATE_BASE)return;
-  try{const base=UPDATE_BASE.replace(/\/?$/,'/'),r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
-    const n=await r.json();if(!n.version||n.version===APP_VER)return;
-    const {bundles}=await U.list();let z=bundles.find(x=>x.version===n.version&&x.status!=='error');
-    if(!z){if(bundles.some(x=>x.version===n.version))return;
+  try{const base=UPDATE_BASE.replace(/\/?$/,'/');step='เช็กเวอร์ชันใหม่';status(step);
+    const r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const n=await r.json();if(!n.version||n.version===APP_VER)return status('ล่าสุดแล้ว');
+    step='ตรวจไฟล์ในเครื่อง';const {bundles}=await U.list();
+    const same=bundles.filter(x=>x.version===n.version);let z=same.find(x=>x.status==='pending'||x.status==='success');
+    if(!z){ // ลบไฟล์ที่โหลดค้างหรือเสียจากครั้งก่อน แล้วโหลดใหม่
+      for(const x of same){try{await U.delete({id:x.id})}catch(e){}}
       let bytes=0;try{const h=await fetch(base+n.file,{method:'HEAD',cache:'no-store'});bytes=+h.headers.get('content-length')||0}catch(e){}
-      if(!S)showLoad(bytes);
-      let sub;try{sub=await U.addListener('download',e=>{if(LD)LD.real=Math.max(LD.real,Math.min(.99,e.percent/100))})}catch(e){}
-      // ถ้าดาวน์โหลดค้างนาน ให้กลับหน้าเมนูแล้วโหลดต่อเบื้องหลัง
-      const stuck=setTimeout(hideLoad,60000);
+      step='ดาวน์โหลด '+n.version;status(step);if(!S)showLoad(bytes);
+      let sub;try{sub=await U.addListener('download',e=>{if(LD)LD.real=Math.max(LD.real,Math.min(.99,e.percent/100));status(step+' '+Math.round(e.percent)+'%')})}catch(e){}
+      // ถ้าดาวน์โหลดค้างนาน ให้กลับหน้าเมนูแล้วบอกสถานะ
+      const stuck=setTimeout(()=>{hideLoad();status(step+' ค้างเกิน 60 วินาที')},60000);
       try{z=await U.download({version:n.version,url:base+n.file})}finally{clearTimeout(stuck);sub&&sub.remove&&sub.remove()}
       if(LD){LD.real=1;await new Promise(ok=>LD.done=ok)}}
-    if(!S)await U.set({id:z.id});else{await U.next({id:z.id});say('อัปเดตพร้อมแล้ว จะใช้เมื่อเปิดแอปใหม่')}
-  }catch(e){console.log('update failed',e&&e.message);hideLoad()}})();
+    step='ติดตั้ง '+n.version;status(step);
+    if(!S)await U.set({id:z.id});else{await U.next({id:z.id});status('อัปเดตพร้อมแล้ว ปิดแอปแล้วเปิดใหม่')}
+  }catch(e){hideLoad();status(step+' ไม่สำเร็จ: '+(e&&e.message||e))}})();
 </script>
 </body>
 </html>
