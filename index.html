@@ -46,13 +46,26 @@ h1{margin:0;font-size:clamp(38px,8vw,66px);line-height:1.3;color:var(--gold);tex
 #sub{margin:0 0 10px;font-size:14px;line-height:1.55}
 .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #screen button{width:auto;height:auto;border-radius:4px;padding:9px 16px;font-size:15px}
-#screen #go{padding:10px 34px;font-size:20px;background:linear-gradient(#e8603f,#a82a22);border-color:var(--gold);box-shadow:0 0 18px rgba(255,170,40,.5)}
+#screen #go,#screen #enter{padding:10px 34px;font-size:20px;background:linear-gradient(#e8603f,#a82a22);border-color:var(--gold);box-shadow:0 0 18px rgba(255,170,40,.5)}
 #screen button[aria-pressed=true]{background:var(--gold);color:#2a1500}
 #best{margin-top:8px;font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
 .tab{margin-top:8px;border-top:1px solid rgba(240,184,72,.35);font-size:13px;line-height:1.5}
 .tab div{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid rgba(243,234,210,.12)}
 .tab b{color:var(--gold)}
 @media (orientation:portrait){#screen{align-items:flex-end;background:linear-gradient(transparent 38%,rgba(7,10,26,.95) 62%)}#menu{width:100%;margin:auto 0 0;text-align:center}.acts,.rule{justify-content:center}.tab{text-align:left}}
+.card{display:flex;gap:12px;align-items:center;margin:8px 0;padding:8px 10px;border:2px solid rgba(243,234,210,.25);background:rgba(11,16,36,.8);border-radius:6px;text-align:left}
+#screen button.card{width:100%}
+#screen button.card[aria-pressed=true]{background:rgba(240,184,72,.22);color:var(--ink);border-color:var(--gold);box-shadow:0 0 16px rgba(255,180,40,.45)}
+.card img,.card .lock{width:54px;height:54px;flex:none;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
+.card .lock{display:grid;place-items:center;border-style:dashed;font-size:22px}
+.card small{display:block;font-weight:500;font-size:12px;line-height:1.45}
+.card.soon{opacity:.55}
+h2{margin:0;color:var(--gold);font-size:26px}
+#load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(24px,env(safe-area-inset-right,0px)) 26px max(24px,env(safe-area-inset-left,0px));background:linear-gradient(transparent 55%,rgba(7,10,26,.95))}
+#load h2{text-align:center;margin-bottom:14px}
+.lrow{display:flex;justify-content:space-between;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+#ltrack{height:18px;margin-top:4px;border:2px solid var(--gold);border-radius:9px;background:var(--panel);overflow:hidden;position:relative}
+#lfill{position:absolute;right:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#fff0a0,#e8891c)}
 </style>
 </head>
 <body>
@@ -61,16 +74,20 @@ h1{margin:0;font-size:clamp(38px,8vw,66px);line-height:1.3;color:var(--gold);tex
 <div id="boss" hidden>ยักษ์ใหญ่<div class="bar"><i id="bhp"></i></div></div>
 <div id="msg"></div>
 <div id="pad"><div><button id="l" aria-label="ซ้าย">◀</button><button id="r" aria-label="ขวา">▶</button></div><div><button id="spc">ร่าย<br>อาคม</button><button id="jmp">โดด</button><button id="atk">ฟัน</button></div></div>
-<div id="screen"><div id="menu">
+<div id="screen"><div id="menu"><div id="home">
 <div class="kicker">เกมแอ็กชันเอาชีวิตรอด 3 มิติ</div>
 <h1 id="ttl">คืนล่าผี</h1>
 <div class="rule">◆</div>
-<p id="sub">คืนเดือนมืด ดวงวิญญาณร้ายบุกหมู่บ้าน หลวงพี่ถือมีดหมอออกมาปกป้องชาวบ้านด้วยอาคม</p>
+<p id="sub">คืนเดือนมืด ดวงวิญญาณร้ายบุกหมู่บ้าน เณรถือมีดหมอออกมาปกป้องชาวบ้านด้วยอาคม</p>
 <div class="acts"><button id="go">เริ่มเกม</button><button data-tab="how" aria-pressed="false">วิธีเล่น</button><button data-tab="ghost" aria-pressed="false">บัญชีผี</button></div>
 <div id="best"></div>
 <div class="tab" id="how" hidden><div><b>เดิน</b>ปุ่ม ◀ ▶ หรือ A / D</div><div><b>โดด</b>หลบการโจมตี (Space)</div><div><b>ฟัน</b>มีดหมอ กดค้างฟันต่อเนื่อง (J)</div><div><b>ร่ายอาคม</b>ใช้พลัง 40% ฟาดผีรอบตัว (K)</div><div><b>ลูกแก้วเขียว</b>ฟื้นพลังชีวิต</div></div>
 <div class="tab" id="ghost" hidden><div><b>กระสือ</b>ลอยเร็ว เลือดน้อย</div><div><b>เปรต</b>ตัวสูง แขนยาว ตีแรง</div><div><b>ยักษ์ใหญ่</b>บอส มาทุก 3 ระลอก กระบองหนักมาก</div></div>
 </div>
+<div id="select" hidden><h2>เลือกตัวละคร</h2><div id="chars"></div><div class="acts"><button id="enter">เข้าสู่เกม</button><button id="back">ย้อนกลับ</button></div></div>
+</div>
+</div>
+<div id="load" hidden><h2>กำลังอัปเดตเกม</h2><div class="lrow"><span id="lsize"></span><span id="lpct">0%</span></div><div id="ltrack"><div id="lfill"></div></div></div>
 </div>
 <script>/**
  * @license
@@ -238,7 +255,19 @@ function beep(f,dur,type='square',vol=.08,to){if(!ac)return;const o=ac.createOsc
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start();o.stop(t+dur)}
 
 /* ---------- เกม ---------- */
-const hero=makeHero();scene.add(hero.g);
+// เพิ่มตัวละครใหม่: ใส่รายการในอาร์เรย์นี้ โดย make() ต้องคืน {g,b,legs,arms,aura}
+const CHARS=[{id:'nen',name:'เณร',desc:'ฟันด้วยมีดหมอ และร่ายอาคมแสงทองปราบผี',make:makeHero}];
+let charId='nen';try{charId=localStorage.getItem('char')||charId}catch(e){}
+if(!CHARS.some(c=>c.id===charId))charId=CHARS[0].id;
+let hero=CHARS.find(c=>c.id===charId).make();scene.add(hero.g);
+function useChar(id){if(id!==charId){scene.remove(hero.g);hero=CHARS.find(c=>c.id===id).make();scene.add(hero.g);charId=id}
+  try{localStorage.setItem('char',id)}catch(e){}
+  for(const b of document.querySelectorAll('[data-char]'))b.setAttribute('aria-pressed',b.dataset.char===id)}
+for(const c of CHARS){const b=document.createElement('button');b.className='card';b.dataset.char=c.id;
+  b.innerHTML=`<img src="${FACE}" alt=""><span>${c.name}<small>${c.desc}</small></span>`;b.onclick=()=>useChar(c.id);$('chars').append(b)}
+$('chars').insertAdjacentHTML('beforeend','<div class="card soon"><span class="lock">?</span><span>เร็ว ๆ นี้<small>ตัวละครใหม่จะมาในอัปเดตต่อไป</small></span></div>');
+useChar(charId);
+const page=select=>{$('home').hidden=select;$('select').hidden=!select}
 let S,foes=[],fxs=[],orbs=[],best=0;try{best=+localStorage.getItem('best')||0}catch(e){}
 const keys={};
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{const open=$(b.dataset.tab).hidden;
@@ -288,8 +317,13 @@ function jump(){if(S&&S.on&&S.y<=0&&!(S.cast>0)){S.vy=9;beep(250,.15,'sine',.1,5
 function over(){S.on=false;$('boss').hidden=true;$('msg').style.opacity=0;if(S.score>best){best=S.score;try{localStorage.setItem('best',best)}catch(e){}}
   $('ttl').textContent='จบเกม';$('sub').textContent=`รอดถึงระลอกที่ ${S.wave} · ได้ ${S.score} คะแนน · สูงสุด ${best}`;$('go').textContent='เล่นอีกครั้ง';showBest();for(const b of document.querySelectorAll('[data-tab]')){b.setAttribute('aria-pressed',false);$(b.dataset.tab).hidden=true}$('sub').hidden=false;$('screen').hidden=false;for(const i of['hud','pad'])$(i).hidden=true}
 
-$('go').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  reset();menu.visible=false;$('screen').hidden=true;$('hud').hidden=$('pad').hidden=false;$('go').blur()};
+$('go').onclick=()=>{if(S){ // กลับจากหน้าจบเกมไปฉากเมนู
+  for(const o of[...foes,...orbs,...fxs])scene.remove(o.g);foes=[];orbs=[];fxs=[];S=null;menu.visible=true;
+  hero.g.visible=true;hero.g.position.set(0,0,0);hero.b.rotation.set(0,0,0);hero.arms[0].rotation.set(0,0,0);hero.legs[0].rotation.x=hero.legs[1].rotation.x=0}
+  page(true);$('go').blur()};
+$('back').onclick=()=>page(false);
+$('enter').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  reset();menu.visible=false;$('screen').hidden=true;$('hud').hidden=$('pad').hidden=false;page(false);$('enter').blur()};
 $('hud').hidden=$('pad').hidden=true;
 const act={jmp:jump,atk:attack,spc:special};
 for(const id of['l','r','jmp','atk','spc']){const b=$(id);
@@ -336,7 +370,17 @@ function update(dt,now){
   $('score').innerHTML=`<b>${S.score}</b><br>ระลอก ${S.wave}`;
   if(S.hp<=0)over()}
 
-let last=0;
+let last=0,LD=null; // LD = สถานะการโหลดอัปเดต
+function loadView(dt,now){const t=Math.tan(20*Math.PI/180),dist=Math.max(9,4/(t*cam.aspect)),half=t*dist*cam.aspect;
+  LD.shown=Math.min(LD.real,LD.shown+dt*.55);const p=LD.shown;
+  hero.g.visible=true;hero.g.position.set((1-2*p)*half*.8,Math.abs(Math.sin(now*12))*.09,0);hero.g.rotation.set(0,-1.05,0);hero.b.rotation.set(.16,0,0);
+  const sw=Math.sin(now*12)*1.05;hero.legs[0].rotation.x=sw;hero.legs[1].rotation.x=-sw;hero.arms[0].rotation.set(-sw*.9,0,0);hero.arms[1].rotation.set(sw*.7-.2,0,0);
+  cam.clearViewOffset();cam.position.set(0,2.4,dist);cam.lookAt(0,1.5-t*dist*.12,0);
+  $('lfill').style.width=$('lpct').textContent=Math.round(p*100)+'%';
+  $('lsize').textContent=LD.bytes?`ดาวน์โหลด ${(LD.real*LD.bytes/1048576).toFixed(2)} / ${(LD.bytes/1048576).toFixed(2)} MB`:'กำลังดาวน์โหลด';
+  if(p>=1&&LD.done){const f=LD.done;LD.done=null;setTimeout(f,350)}}
+function showLoad(bytes){LD={bytes,real:0,shown:0,done:null};menu.visible=false;$('screen').hidden=true;$('load').hidden=false}
+function hideLoad(){if(!LD)return;LD=null;$('load').hidden=true;$('screen').hidden=false;menu.visible=true;hero.g.position.set(0,0,0);hero.b.rotation.set(0,0,0);hero.arms[0].rotation.set(0,0,0);hero.legs[0].rotation.x=hero.legs[1].rotation.x=0}
 function loop(ms){const now=ms/1000,dt=Math.min(.05,now-last);last=now;
   if(S&&S.on)update(dt,now);
   for(let i=fxs.length;i--;){const f=fxs[i];f.life-=dt;
@@ -344,7 +388,7 @@ function loop(ms){const now=ms/1000,dt=Math.min(.05,now-last);last=now;
     else{f.vy-=12*dt;f.g.position.x+=f.vx*dt;f.g.position.y+=f.vy*dt;f.g.position.z+=f.vz*dt}
     if(f.life<=0){scene.remove(f.g);fxs.splice(i,1)}}
   const t=Math.tan(20*Math.PI/180);
-  if(S){const dist=Math.max(11,7/(t*cam.aspect)),sh=S.shake*.4,half=t*dist;
+  if(LD)loadView(dt,now);else if(S){const dist=Math.max(11,7/(t*cam.aspect)),sh=S.shake*.4,half=t*dist;
     cam.position.set(S.x+rnd(-sh,sh),2.6+half*.12+rnd(-sh,sh),dist);cam.lookAt(S.x,1.4+half*.12,0)}
   else{const wide=cam.aspect>1,dist=wide?Math.max(8.2,3/(t*cam.aspect)):Math.max(11,2.6/(t*cam.aspect));
     hero.g.rotation.y=Math.sin(now*.7)*.3-.12;hero.arms[1].rotation.x=-.75;hero.arms[1].rotation.z=.25;hero.aura.material.opacity=.45+Math.sin(now*4)*.15;
@@ -353,7 +397,7 @@ function loop(ms){const now=ms/1000,dt=Math.min(.05,now-last);last=now;
     lurk.forEach((l,i)=>{l.o.g.position.y=l.y+Math.sin(now*1.6+i*2)*(l.y?.25:.03)});
     cam.position.set(0,2.5,dist);cam.lookAt(0,wide?2:2.3-t*dist*.45,0)}
   const W2=ren.domElement.width,H2=ren.domElement.height;
-  if(!S&&cam.aspect>1)cam.setViewOffset(W2,H2,-W2*.22,0,W2,H2);else if(cam.view&&cam.view.enabled)cam.clearViewOffset();
+  if(!S&&!LD&&cam.aspect>1)cam.setViewOffset(W2,H2,-W2*.22,0,W2,H2);else if(cam.view&&cam.view.enabled)cam.clearViewOffset();
   scene.fog.near=cam.position.z+8;scene.fog.far=cam.position.z+45;
   const cx=cam.position.x;moon.position.set(cx-6,12,8);moon.target.position.set(cx,0,0);moonBall.position.x=cx+12;
   ren.render(scene,cam);requestAnimationFrame(loop)}
@@ -368,9 +412,16 @@ const UPDATE_BASE=''; // ใส่ที่อยู่เว็บที่ว�
   try{const base=UPDATE_BASE.replace(/\/?$/,'/'),r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const n=await r.json();if(!n.version||n.version===APP_VER)return;
     const {bundles}=await U.list();let z=bundles.find(x=>x.version===n.version&&x.status!=='error');
-    if(!z){if(bundles.some(x=>x.version===n.version))return;say('กำลังโหลดอัปเดต');z=await U.download({version:n.version,url:base+n.file})}
+    if(!z){if(bundles.some(x=>x.version===n.version))return;
+      let bytes=0;try{const h=await fetch(base+n.file,{method:'HEAD',cache:'no-store'});bytes=+h.headers.get('content-length')||0}catch(e){}
+      if(!S)showLoad(bytes);
+      let sub;try{sub=await U.addListener('download',e=>{if(LD)LD.real=Math.max(LD.real,Math.min(.99,e.percent/100))})}catch(e){}
+      // ถ้าดาวน์โหลดค้างนาน ให้กลับหน้าเมนูแล้วโหลดต่อเบื้องหลัง
+      const stuck=setTimeout(hideLoad,60000);
+      try{z=await U.download({version:n.version,url:base+n.file})}finally{clearTimeout(stuck);sub&&sub.remove&&sub.remove()}
+      if(LD){LD.real=1;await new Promise(ok=>LD.done=ok)}}
     if(!S)await U.set({id:z.id});else{await U.next({id:z.id});say('อัปเดตพร้อมแล้ว จะใช้เมื่อเปิดแอปใหม่')}
-  }catch(e){console.log('update failed',e&&e.message)}})();
+  }catch(e){console.log('update failed',e&&e.message);hideLoad()}})();
 </script>
 </body>
 </html>
