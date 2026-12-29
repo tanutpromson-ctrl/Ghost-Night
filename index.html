@@ -457,9 +457,9 @@ function loadView(dt,now){const t=Math.tan(20*Math.PI/180),dist=Math.max(9,4/(t*
   const sw=Math.sin(now*12)*1.05;hero.legs[0].rotation.x=sw;hero.legs[1].rotation.x=-sw;hero.arms[0].rotation.set(-sw*.9,0,0);hero.arms[1].rotation.set(sw*.7-.2,0,0);
   cam.clearViewOffset();cam.position.set(0,2.4,dist);cam.lookAt(0,1.5-t*dist*.12,0);
   $('lfill').style.width=$('lpct').textContent=Math.round(p*100)+'%';
-  $('lsize').textContent=LD.bytes?`ดาวน์โหลด ${(LD.real*LD.bytes/1048576).toFixed(2)} / ${(LD.bytes/1048576).toFixed(2)} MB`:'กำลังดาวน์โหลด';
+  $('lsize').textContent=LD.label?LD.label:LD.bytes?`ดาวน์โหลด ${(LD.real*LD.bytes/1048576).toFixed(2)} / ${(LD.bytes/1048576).toFixed(2)} MB`:'กำลังดาวน์โหลด';
   if(p>=1&&LD.done){const f=LD.done;LD.done=null;setTimeout(f,350)}}
-function showLoad(bytes){LD={bytes,real:0,shown:0,done:null};menu.visible=false;$('screen').hidden=true;$('load').hidden=false}
+function showLoad(bytes,label,title='กำลังอัปเดตเกม'){LD={bytes,label,real:0,shown:0,done:null};$('load').querySelector('h2').textContent=title;menu.visible=false;$('screen').hidden=true;$('load').hidden=false}
 function hideLoad(){if(!LD)return;LD=null;$('load').hidden=true;$('screen').hidden=false;menu.visible=true;hero.g.position.set(0,0,0);hero.b.rotation.set(0,0,0);hero.arms[0].rotation.set(0,0,0);hero.legs[0].rotation.x=hero.legs[1].rotation.x=0}
 function loop(ms){const now=ms/1000,dt=Math.min(.05,now-last);last=now;
   if(S&&S.on)update(dt,now);
@@ -487,20 +487,27 @@ requestAnimationFrame(loop);
 const APP_VER='1.1.0';
 const UPDATE_BASE=''; // ใส่ที่อยู่เว็บที่วางไฟล์อัปเดต เช่น https://ชื่อคุณ.github.io/ghost-night-update/
 const status=t=>{$('ver').textContent='เวอร์ชัน '+APP_VER+(t?' · '+t:'')};status('');
-(async()=>{const U=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater;if(!U)return;
+// ทุกครั้งที่เปิดเกมมีหน้าโหลดก่อน ถ้ามีอัปเดตจะบอกขนาดแล้วโหลดเลย
+const finishLoad=async()=>{if(!LD)return;LD.real=1;await new Promise(ok=>LD.done=ok);hideLoad()};
+showLoad(0,'กำลังเช็กอัปเดต','กำลังโหลดเกม');LD.real=.9;
+(async()=>{const U=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater;
+  if(!U){LD.label='กำลังโหลด';return finishLoad()}
   let step='เริ่มระบบ';
   try{await U.notifyAppReady()}catch(e){}
-  if(!UPDATE_BASE)return;
+  if(!UPDATE_BASE)return finishLoad();
   try{const base=UPDATE_BASE.replace(/\/?$/,'/');step='เช็กเวอร์ชันใหม่';status(step);
-    const r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
-    const n=await r.json();if(!n.version||n.version===APP_VER)return status('ล่าสุดแล้ว');
+    // เน็ตช้าหรือค้าง: รอไม่เกิน 8 วินาทีแล้วเข้าเกมเลย
+    const ac=new AbortController(),wait=setTimeout(()=>ac.abort(),8000);let n;
+    try{const r=await fetch(base+'version.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);n=await r.json()}finally{clearTimeout(wait)}
+    if(!n.version||n.version===APP_VER){status('ล่าสุดแล้ว');return finishLoad()}
     if(!n.checksum)throw new Error('version.json ไม่มี checksum ต้องแก้ไฟล์ build.yml');
     step='ตรวจไฟล์ในเครื่อง';const {bundles}=await U.list();
     const same=bundles.filter(x=>x.version===n.version);let z=same.find(x=>x.status==='pending'||x.status==='success');
     if(!z){ // ลบไฟล์ที่โหลดค้างหรือเสียจากครั้งก่อน แล้วโหลดใหม่
       for(const x of same){try{await U.delete({id:x.id})}catch(e){}}
       let bytes=0;try{const h=await fetch(base+n.file,{method:'HEAD',cache:'no-store'});bytes=+h.headers.get('content-length')||0}catch(e){}
-      step='ดาวน์โหลด '+n.version;status(step);if(!S)showLoad(bytes);
+      step='ดาวน์โหลด '+n.version;status(step);
+      if(!S)showLoad(bytes,'',bytes?`มีอัปเดตใหม่ ${n.version} ขนาด ${(bytes/1048576).toFixed(2)} MB`:`มีอัปเดตใหม่ ${n.version}`);
       let sub;try{sub=await U.addListener('download',e=>{if(LD)LD.real=Math.max(LD.real,Math.min(.99,e.percent/100));status(step+' '+Math.round(e.percent)+'%')})}catch(e){}
       // ถ้าดาวน์โหลดค้างนาน ให้กลับหน้าเมนูแล้วบอกสถานะ
       const stuck=setTimeout(()=>{hideLoad();status(step+' ค้างเกิน 60 วินาที')},60000);
@@ -508,7 +515,8 @@ const status=t=>{$('ver').textContent='เวอร์ชัน '+APP_VER+(t?' �
       if(LD){LD.real=1;await new Promise(ok=>LD.done=ok)}}
     step='ติดตั้ง '+n.version;status(step);
     if(!S)await U.set({id:z.id});else{await U.next({id:z.id});status('อัปเดตพร้อมแล้ว ปิดแอปแล้วเปิดใหม่')}
-  }catch(e){hideLoad();status(step+' ไม่สำเร็จ: '+(e&&e.message||e))}})();
+  }catch(e){status(step+' ไม่สำเร็จ: '+(e&&e.message||e));
+    if(step==='เช็กเวอร์ชันใหม่'){if(LD)LD.label='เช็กอัปเดตไม่ได้ เข้าเกมเลย';await finishLoad()}else hideLoad()}})();
 </script>
 </body>
 </html>
