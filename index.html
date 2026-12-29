@@ -78,11 +78,11 @@ h2{margin:0;color:var(--gold);font-size:26px}
 <div class="kicker">เกมแอ็กชันเอาชีวิตรอด 3 มิติ</div>
 <h1 id="ttl">คืนล่าผี</h1>
 <div class="rule">◆</div>
-<p id="sub">คืนเดือนมืด ดวงวิญญาณร้ายบุกหมู่บ้าน เณรถือมีดหมอออกมาปกป้องชาวบ้านด้วยอาคม</p>
+<p id="sub">คืนเดือนมืด ดวงวิญญาณร้ายบุกหมู่บ้าน เณรเฟิร์สถือมีดหมอออกมาปกป้องชาวบ้านด้วยอาคม</p>
 <div class="acts"><button id="go">เริ่มเกม</button><button data-tab="how" aria-pressed="false">วิธีเล่น</button><button data-tab="ghost" aria-pressed="false">บัญชีผี</button></div>
 <div id="best"></div>
 <div id="ver" style="margin-top:4px;font-size:12px;line-height:1.5;opacity:.85;overflow-wrap:anywhere"></div>
-<div class="tab" id="how" hidden><div><b>เดิน</b>ปุ่ม ◀ ▶ หรือ A / D</div><div><b>โดด</b>หลบการโจมตี (Space)</div><div><b>โจมตี</b>กดค้างได้ (J) เณรฟันใกล้ เบนตาจีตีลูกไกล</div><div><b>ท่าไม้ตาย</b>ใช้พลัง 40% (K)</div><div><b>ลูกแก้วเขียว</b>ฟื้นพลังชีวิต</div></div>
+<div class="tab" id="how" hidden><div><b>เดิน</b>ปุ่ม ◀ ▶ หรือ A / D</div><div><b>โดด</b>หลบการโจมตี (Space)</div><div><b>โจมตี</b>กดค้างได้ (J) เณรเฟิร์สฟันใกล้ เบนตาจีตีลูกไกล</div><div><b>ท่าไม้ตาย</b>ใช้พลัง 40% (K)</div><div><b>ลูกแก้วเขียว</b>ฟื้นพลังชีวิต</div></div>
 <div class="tab" id="ghost" hidden><div><b>กระสือ</b>ลอยเร็ว เลือดน้อย</div><div><b>เปรต</b>ตัวสูง แขนยาว ตีแรง</div><div><b>ยักษ์ใหญ่</b>บอส มาทุก 3 ระลอก กระบองหนักมาก</div></div>
 </div>
 <div id="select" hidden><h2>เลือกตัวละคร</h2><div id="chars"></div><div class="acts"><button id="enter">เข้าสู่เกม</button><button id="back">ย้อนกลับ</button></div></div>
@@ -310,7 +310,7 @@ function beep(f,dur,type='square',vol=.08,to){if(!ac)return;const o=ac.createOsc
 
 /* ---------- เกม ---------- */
 // เพิ่มตัวละครใหม่: ใส่รายการในอาร์เรย์นี้ โดย make() ต้องคืน {g,b,legs,arms,aura}
-const CHARS=[{id:'nen',name:'เณร',desc:'ฟันด้วยมีดหมอ และร่ายอาคมแสงทองปราบผี',make:makeHero,face:FACE,spc:'ร่าย<br>อาคม',hit:'ฟัน'},
+const CHARS=[{id:'nen',name:'เณรเฟิร์ส',desc:'ฟันด้วยมีดหมอ และร่ายอาคมแสงทองปราบผี',make:makeHero,face:FACE,spc:'ร่าย<br>อาคม',hit:'ฟัน'},
   {id:'ben',name:'เบนตาจี',desc:'ตีลูกปิงปองระยะไกล ท่าไม้ตาย: ลูกปั่นโค้ง',make:makeBen,face:FACE2,spc:'ลูก<br>ปั่น',hit:'ตี'}];
 let charId='nen';try{charId=localStorage.getItem('char')||charId}catch(e){}
 if(!CHARS.some(c=>c.id===charId))charId=CHARS[0].id;
