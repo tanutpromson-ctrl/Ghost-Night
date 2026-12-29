@@ -42,10 +42,12 @@ jobs:
           EOF
           cat > capacitor.config.json <<'EOF'
           {"appId":"com.example.ghostnight","appName":"คืนล่าผี","webDir":"www",
-           "plugins":{"CapacitorUpdater":{"autoUpdate":false,"statsUrl":""}}}
+           "plugins":{"CapacitorUpdater":{"autoUpdate":false,"statsUrl":""},"SystemBars":{"hidden":true}}}
           EOF
           npm install --no-audit --no-fund
           npx cap add android
+          sed -i 's/<application$/<application android:appCategory="game" android:isGame="true"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:appCategory="game"' android/app/src/main/AndroidManifest.xml
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           sed -i -e "s/versionCode 1$/versionCode ${GITHUB_RUN_NUMBER}/" -e "s/versionName \"1.0\"/versionName \"${VER}\"/" -e "s/minifyEnabled true/minifyEnabled false/" -e "s/shrinkResources true/shrinkResources false/" android/app/build.gradle
           if [ -f icon.png ]; then
